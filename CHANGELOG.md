@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- Foundation for legacy (pre-CS5) `.fla` support: a pure-Python OLE/compound-file reader (`fla2anim.cfb`) and
+  `fla2anim.legacy`. `--info` on a legacy file prints its container streams; `--extract-legacy DIR` writes
+  them out. Legacy files still cannot be converted: the Flash data inside is not decoded and no version is
+  identified yet (both need real sample files).
+
 ## 0.1.2
 - New exporter `-t anicraft`: writes an [AniCraft](https://github.com/storytold/anicraft) `.anicraft` project
   (envelope version 3) with native vector shapes (fills with holes, strokes), embedded PNG bitmaps with alpha,

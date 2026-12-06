@@ -8,7 +8,7 @@ from pathlib import Path
 from . import __version__
 from .export import Options
 from .model import FlaError
-from . import xfl
+from . import legacy, xfl
 from .flatten import Evaluator
 
 TARGETS = {
@@ -44,6 +44,8 @@ def build_parser():
     p.add_argument("--swf-version", type=int, default=5, help="SWF version for -t swf (>=3, default 5)")
     p.add_argument("--supersample", type=int, default=2, help="anti-aliasing factor for raster output (1-4)")
     p.add_argument("--info", action="store_true", help="print project info and exit")
+    p.add_argument("--extract-legacy", metavar="DIR",
+                   help="for legacy (pre-CS5) .fla files: write every container stream to DIR and exit")
     p.add_argument("--list-targets", action="store_true", help="list output formats and exit")
     p.add_argument("--debug", action="store_true", help="show full Python tracebacks on unexpected errors")
     p.add_argument("-q", "--quiet", action="store_true")
@@ -64,6 +66,17 @@ def main(argv=None):
     if args.scale <= 0 or not 1 <= args.supersample <= 4:
         print("fla2anim: error: --scale must be > 0 and --supersample 1-4", file=sys.stderr)
         return 2
+    if legacy.is_legacy_file(args.input) and (args.info or args.extract_legacy):
+        if args.extract_legacy:
+            try:
+                files = legacy.extract_streams(args.input, args.extract_legacy)
+            except (ValueError, OSError) as e:
+                print(f"fla2anim: error: cannot read the legacy container: {e}", file=sys.stderr)
+                return 1
+            print(f"wrote {len(files)} stream(s) under {args.extract_legacy}")
+            return 0
+        print(legacy.describe(legacy.inspect(args.input)))
+        return 0
     try:
         doc = xfl.load(args.input)
         if args.info:

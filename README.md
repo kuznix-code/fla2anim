@@ -23,7 +23,10 @@ Requires Python 3.10+ and Pillow (`pip install .`). No other dependencies.
 | Flash 5 and earlier `.fla` | **no** |
 
 Legacy binary `.fla` files are a proprietary, undocumented format. fla2anim detects them and stops with
-a message instead of guessing. To convert one, open it in Adobe Animate / Flash CS5+ and use
+a message instead of guessing. As groundwork for future support it can read their OLE container:
+`fla2anim old.fla --info` lists the streams, and `fla2anim old.fla --extract-legacy DIR` dumps them to disk
+(useful for reverse engineering). The Flash data inside the streams is not decoded yet and the Flash version
+is not identified. To convert one, open it in Adobe Animate / Flash CS5+ and use
 *File > Save As > Flash CS5+ Uncompressed Document (.xfl)*, then run fla2anim on that.
 
 ## Output formats
