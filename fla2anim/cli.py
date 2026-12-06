@@ -14,6 +14,7 @@ from .flatten import Evaluator
 TARGETS = {
     "pencil2d": ("pencil2d", "export_pencil2d", ".pclx", "Pencil2D project (bitmap layers)"),
     "synfig": ("synfig", "export_synfig", ".sif", "Synfig Studio vector project"),
+    "anicraft": ("anicraft", "export_anicraft", ".anicraft", "AniCraft vector project (.anicraft)"),
     "swf": ("swf", "export_swf", ".swf", "Flash movie (v5 by default); File > Import into Flash/Animate"),
     "opentoonz": ("sequence", "export_opentoonz", "", "PNG sequence name.0001.png for OpenToonz"),
     "harmony": ("sequence", "export_harmony", "", "PNG + SVG sequences for Toon Boom Harmony import"),

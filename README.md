@@ -5,6 +5,7 @@ Convert Flash projects to other animation programs, from the command line.
 ```
 fla2anim my_movie.fla -t pencil2d            # -> my_movie.pclx
 fla2anim my_movie.fla -t synfig              # -> my_movie.sif
+fla2anim my_movie.fla -t anicraft            # -> my_movie.anicraft
 fla2anim my_movie.fla -t swf --swf-version 5 # -> my_movie.swf (Flash 5 compatible)
 fla2anim my_movie.fla -t opentoonz           # -> my_movie/  (my_movie.0001.png ...)
 fla2anim my_movie.fla -t harmony             # -> my_movie/png + my_movie/svg
@@ -31,6 +32,7 @@ a message instead of guessing. To convert one, open it in Adobe Animate / Flash 
 |---|---|---|
 | `pencil2d` | `.pclx` | One bitmap layer per Flash layer, one keyframe per change. Rasterised (Pencil2D vector layers are not written). |
 | `synfig` | `.sif` | Real vector layers (regions + outlines), one group per unchanged run of a layer, visibility animated with constant waypoints. Curves are flattened to polylines. |
+| `anicraft` | `.anicraft` | [AniCraft](https://github.com/storytold/anicraft) project (JSON, format v3). Real vector shapes (fills with holes, strokes) and embedded PNG bitmaps, one keyframe per unchanged run of a Flash layer, layers in AniCraft order (top first). The stage colour is stored as the document background. Curves are flattened to polylines; masks and text are not written (a warning is printed). AniCraft itself is early alpha. |
 | `swf` | `.swf` | SWF version 3+ (default **5**, i.e. Macromedia Flash 5 compatible). Import it into Flash/Animate (*File > Import*) to get an editable timeline. Symbols are flattened to plain shapes. |
 | `opentoonz` | folder of `name.0001.png` | Load with *File > Load Level*; OpenToonz treats it as one level. |
 | `harmony` | `png/` and `svg/` sequences | Import with *File > Import > Images* in Toon Boom Harmony. |
@@ -55,14 +57,14 @@ effects, PNG/JPEG library bitmaps, multiple scenes (concatenated).
 
 * **Gradient fills** are approximated by the average of their colours; **bitmap fills** become grey.
 * **Shape tweens** and CS4+ **Motion Tween** objects are not interpolated: the first keyframe is held.
-* **Text** is rendered with a built-in font (position/size approximate); Synfig and SWF output omit text.
+* **Text** is rendered with a built-in font (position/size approximate); Synfig, SWF and AniCraft output omit text.
 * **Bitmaps stored only as Flash-internal `bin/*.dat` data** cannot be decoded and are skipped (with a warning).
   Bitmaps that are plain PNG/JPEG in the project are used.
-* **Masks** are applied in raster/SVG output but not in Synfig/SWF output (a warning is printed).
+* **Masks** are applied in raster/SVG output but not in Synfig/SWF/AniCraft output (a warning is printed).
 * Movie clips play from the keyframe they appear on; ActionScript, sound, video, filters and blend modes are ignored.
 * Dashed/ragged stroke styles are drawn solid.
 * Guide layers, folders and hidden layers are not exported.
-* The Pencil2D, Synfig and SWF files are produced from the documented/known structure of those formats and are
+* The Pencil2D, Synfig, AniCraft and SWF files are produced from the documented/known structure of those formats and are
   checked structurally by the test suite (SWF is decoded back by an independent reader in the tests), but the
   target applications themselves are not part of the test run. Please report any file that does not open.
 
