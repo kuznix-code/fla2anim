@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+- New exporter `-t anicraft`: writes an [AniCraft](https://github.com/storytold/anicraft) `.anicraft` project
+  (envelope version 3) with native vector shapes (fills with holes, strokes), embedded PNG bitmaps with alpha,
+  one keyframe per unchanged run of a Flash layer, and the Flash stage colour as the document background.
+  Curves are flattened to polylines; masks and text are not exported (a warning is printed).
+
 ## 0.1.1
 Bug-fix release.
 
