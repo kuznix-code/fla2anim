@@ -119,7 +119,8 @@ def open_source(path):
             "This is a legacy binary .fla (Flash 5 - CS4, including Flash 8). That format is "
             "proprietary and undocumented, so fla2anim cannot read it. Open it in Adobe "
             "Animate/Flash CS5+ and use 'Save as' -> 'Flash CS5+ Uncompressed Document "
-            "(*.xfl)' or a CS5+ .fla, then convert that file."
+            "(*.xfl)' or a CS5+ .fla, then convert that file. (Run with --info to see what "
+            "fla2anim can read of the container.)"
         )
     if head[:4] in (ZIP_LOCAL_MAGIC, ZIP_EMPTY_MAGIC) or zipfile.is_zipfile(p):
         return ZipSource(p)
