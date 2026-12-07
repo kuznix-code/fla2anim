@@ -43,6 +43,8 @@ def build_parser():
     p.add_argument("--background", action="store_true", help="include the Flash stage colour as background")
     p.add_argument("--swf-version", type=int, default=5, help="SWF version for -t swf (>=3, default 5)")
     p.add_argument("--supersample", type=int, default=2, help="anti-aliasing factor for raster output (1-4)")
+    p.add_argument("--include-hidden", action="store_true",
+                   help="also export layers that are hidden in Flash (guide, folder and mask layers stay out)")
     p.add_argument("--info", action="store_true", help="print project info and exit")
     p.add_argument("--extract-legacy", metavar="DIR",
                    help="for legacy (pre-CS5) .fla files: write every container stream to DIR and exit")
@@ -94,7 +96,7 @@ def main(argv=None):
             opts.progress = lambda d, t: print(f"\r{d}/{t} frames", end="", file=sys.stderr, flush=True)
         import importlib
         exporter = getattr(importlib.import_module(f"fla2anim.export.{mod}"), fn)
-        written = exporter(doc, out, opts, Evaluator(doc))
+        written = exporter(doc, out, opts, Evaluator(doc, include_hidden=args.include_hidden))
         if opts.progress:
             print(file=sys.stderr)
     except FlaError as e:

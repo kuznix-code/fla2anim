@@ -1,12 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.1.2
+- Gradient fills are now drawn as real gradients (linear and radial, per-stop alpha, pad / reflect / repeat spread,
+  correct under symbol transforms) in PNG, SVG, Harmony, OpenToonz and Pencil2D output. Synfig, SWF and AniCraft
+  still use the flat average colour.
+- New option `--include-hidden`: also export layers that are hidden in Flash.
 - Foundation for legacy (pre-CS5) `.fla` support: a pure-Python OLE/compound-file reader (`fla2anim.cfb`) and
   `fla2anim.legacy`. `--info` on a legacy file prints its container streams; `--extract-legacy DIR` writes
   them out. Legacy files still cannot be converted: the Flash data inside is not decoded and no version is
   identified yet (both need real sample files).
-
-## 0.1.2
 - New exporter `-t anicraft`: writes an [AniCraft](https://github.com/storytold/anicraft) `.anicraft` project
   (envelope version 3) with native vector shapes (fills with holes, strokes), embedded PNG bitmaps with alpha,
   one keyframe per unchanged run of a Flash layer, and the Flash stage colour as the document background.
