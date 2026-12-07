@@ -15,11 +15,32 @@ def _col(rgba, white=False):
     return f"rgb({r},{g},{b})", round(a / 255.0, 4)
 
 
+def _gradient_def(grad, gid):
+    kind, m, stops, spread = grad
+    tf = " ".join(f"{v:g}" for v in m)
+    if kind == "linear":
+        head = f'<linearGradient id="{gid}" x1="-819.2" y1="0" x2="819.2" y2="0"'
+    else:
+        head = f'<radialGradient id="{gid}" cx="0" cy="0" r="819.2"'
+    body = "".join(
+        f'<stop offset="{min(1.0, max(0.0, r)):g}" stop-color="rgb({c[0]},{c[1]},{c[2]})" '
+        f'stop-opacity="{round(c[3] / 255.0, 4)}"/>' for r, c in stops)
+    tag = "linearGradient" if kind == "linear" else "radialGradient"
+    return (f'{head} gradientUnits="userSpaceOnUse" gradientTransform="matrix({tf})" '
+            f'spreadMethod="{spread}">{body}</{tag}>')
+
+
 def _ops(ops, out, ids, white=False):
     for op in ops:
         if isinstance(op, Fill):
             d = " ".join("M" + " L".join(f"{x:g} {y:g}" for x, y in loop) + " Z" for loop in op.loops)
             c, a = _col(op.rgba, white)
+            if op.grad and not white:
+                ids[0] += 1
+                gid = f"g{ids[0]}"
+                out.append(f"<defs>{_gradient_def(op.grad, gid)}</defs>")
+                out.append(f'<path d="{d}" fill="url(#{gid})" fill-rule="evenodd"/>')
+                continue
             out.append(f'<path d="{d}" fill="{c}" fill-opacity="{a}" fill-rule="evenodd"/>')
         elif isinstance(op, Stroke):
             c, a = _col(op.rgba, white)

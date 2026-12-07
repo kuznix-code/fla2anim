@@ -20,7 +20,8 @@ MAX_DEPTH = 24
 @dataclass(frozen=True)
 class Fill:
     loops: tuple  # tuple of loops, each a tuple of (x, y)
-    rgba: tuple
+    rgba: tuple   # flat colour (the average of a gradient's stops); always set
+    grad: tuple | None = None  # (kind, matrix to stage space, ((ratio, rgba), ...), spread) or None
 
 
 @dataclass(frozen=True)
@@ -75,6 +76,16 @@ def apply_fx(rgba, fxs):
             k = 1 + fx.brightness
             r, g, b = r * k, g * k, b * k
     return tuple(int(max(0, min(255, round(v)))) for v in (r, g, b, a))
+
+
+def _fill_op(loops, paint, m, fx):
+    """Fill op for a paint; gradients keep their geometry (flat colour stays as a fallback)."""
+    grad = None
+    if paint.kind == "gradient" and len(paint.stops) >= 2 and paint.grad_kind:
+        grad = (paint.grad_kind, tuple(_r(v) for v in mat_mul(m, paint.matrix)),
+                tuple((r, apply_fx(c, fx)) for r, c in sorted(paint.stops, key=lambda s: s[0])),
+                paint.spread)
+    return Fill(loops, apply_fx(paint.flat_rgba(), fx), grad)
 
 
 def _decompose(m):
@@ -207,8 +218,9 @@ def _ellipse_like(prim):
 
 
 class Evaluator:
-    def __init__(self, doc):
+    def __init__(self, doc, include_hidden=False):
         self.doc = doc
+        self.include_hidden = include_hidden
         self._bitmaps = {}
 
     # ----- timeline bookkeeping -------------------------------------------------
@@ -221,12 +233,14 @@ class Evaluator:
         tl = self.doc.timelines[-1]
         return tl, tl.length - 1
 
-    @staticmethod
-    def exportable(tl):
+    def _skip(self, l):
+        return l.type in ("guide", "folder", "mask") or (not l.visible and not self.include_hidden)
+
+    def exportable(self, tl):
         """Indexes (top-to-bottom document order) of layers that produce artwork."""
         out = []
         for i, l in enumerate(tl.layers):
-            if l.type in ("guide", "folder", "mask") or not l.visible:
+            if self._skip(l):
                 continue
             out.append(i)
         return out
@@ -257,7 +271,7 @@ class Evaluator:
         ops = []
         for i in reversed(range(len(tl.layers))):
             l = tl.layers[i]
-            if l.type in ("guide", "folder", "mask") or not l.visible:
+            if self._skip(l):
                 continue
             ops.extend(self._layer_with_mask(tl, i, t, m, fx, depth))
         return tuple(ops)
@@ -362,7 +376,7 @@ class Evaluator:
             loops = tuple(_loop_points(l, m) for l in chain_loops(segs))
             loops = tuple(l for l in loops if len(l) >= 3)
             if loops:
-                ops.append(Fill(loops, apply_fx(sh.fills[idx].flat_rgba(), fx)))
+                ops.append(_fill_op(loops, sh.fills[idx], m, fx))
         sc = mat_scale(m)
         for e in sh.edges:
             st = sh.strokes.get(e.stroke) if e.stroke else None
@@ -379,7 +393,7 @@ class Evaluator:
         ops = []
         pts = tuple((_r(x), _r(y)) for x, y in (mat_apply(m, *p) for p in _ellipse_like(pr)))
         if pr.fill is not None:
-            ops.append(Fill((pts,), apply_fx(pr.fill.flat_rgba(), fx)))
+            ops.append(_fill_op((pts,), pr.fill, m, fx))
         if pr.stroke is not None:
             ops.append(Stroke(pts + (pts[0],), _r(pr.stroke.weight * mat_scale(m)),
                               apply_fx(pr.stroke.paint.flat_rgba(), fx)))

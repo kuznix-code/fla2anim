@@ -46,7 +46,7 @@ either undocumented or too fragile to generate blind. Image sequences and SWF ar
 In particular, **writing a legacy Flash 5 `.fla` is not possible**; `-t swf --swf-version 5` is the closest
 supported route (SWF 5 plays in, and can be imported into, Flash 5).
 
-Options: `--scale N`, `--frames START:END` (1-based, inclusive), `--background` (include the stage colour),
+Options: `--include-hidden`, `--scale N`, `--frames START:END` (1-based, inclusive), `--background` (include the stage colour),
 `--supersample 1-4`, `--swf-version N`, `--info`, `--list-targets`.
 
 ## What is converted
@@ -56,9 +56,9 @@ nested graphic / movie clip / button symbols (loop, play once, single frame), cl
 (translation, scale, rotation, easing, alpha), mask layers (Pencil2D, PNG, SVG), alpha/tint/brightness
 effects, PNG/JPEG library bitmaps, multiple scenes (concatenated).
 
-## Known limitations (0.1.0)
+## Known limitations
 
-* **Gradient fills** are approximated by the average of their colours; **bitmap fills** become grey.
+* **Gradient fills** (linear and radial, with alpha and pad/reflect/repeat spread) are rendered properly in PNG, SVG, Harmony, OpenToonz and Pencil2D output. Synfig, SWF and AniCraft output still use the average of the gradient's colours (a focal-point radial gradient is drawn as a plain radial one). **Bitmap fills** become grey.
 * **Shape tweens** and CS4+ **Motion Tween** objects are not interpolated: the first keyframe is held.
 * **Text** is rendered with a built-in font (position/size approximate); Synfig, SWF and AniCraft output omit text.
 * **Bitmaps stored only as Flash-internal `bin/*.dat` data** cannot be decoded and are skipped (with a warning).
@@ -66,7 +66,7 @@ effects, PNG/JPEG library bitmaps, multiple scenes (concatenated).
 * **Masks** are applied in raster/SVG output but not in Synfig/SWF/AniCraft output (a warning is printed).
 * Movie clips play from the keyframe they appear on; ActionScript, sound, video, filters and blend modes are ignored.
 * Dashed/ragged stroke styles are drawn solid.
-* Guide layers, folders and hidden layers are not exported.
+* Guide layers, folders and mask layers are never exported as artwork; hidden layers are skipped unless you pass `--include-hidden`.
 * The Pencil2D, Synfig, AniCraft and SWF files are produced from the documented/known structure of those formats and are
   checked structurally by the test suite (SWF is decoded back by an independent reader in the tests), but the
   target applications themselves are not part of the test run. Please report any file that does not open.

@@ -56,6 +56,9 @@ class Paint:
     rgba: tuple = (0, 0, 0, 255)
     stops: list = field(default_factory=list)  # [(ratio 0..1, rgba)]
     bitmap: Optional[str] = None
+    grad_kind: str = ""        # "linear" | "radial" for gradients
+    matrix: tuple = IDENT      # gradient space (-819.2..819.2 px square) -> shape space
+    spread: str = "pad"        # pad | reflect | repeat
 
     def flat_rgba(self):
         if self.kind == "gradient" and self.stops:

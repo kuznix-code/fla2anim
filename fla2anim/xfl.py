@@ -184,7 +184,10 @@ def parse_paint(el):
             stops = []
             for ge in c.findall("GradientEntry"):
                 stops.append((_float(ge.get("ratio")), parse_color(ge.get("color"), ge.get("alpha", 1))))
-            return Paint("gradient", stops[0][1] if stops else (0, 0, 0, 255), stops)
+            spread = (c.get("spreadMethod") or "pad").lower()
+            return Paint("gradient", stops[0][1] if stops else (0, 0, 0, 255), stops,
+                         grad_kind="linear" if c.tag == "LinearGradient" else "radial",
+                         matrix=parse_matrix(c), spread=spread if spread in ("reflect", "repeat") else "pad")
         if c.tag == "BitmapFill":
             return Paint("bitmap", bitmap=c.get("bitmapPath"))
     return Paint()
